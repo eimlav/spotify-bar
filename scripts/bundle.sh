@@ -19,5 +19,11 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 cp "$PROJECT_DIR/resources/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 
+echo "Codesigning app bundle..."
+codesign --force --deep --sign - "$APP_BUNDLE"
+
+echo "Removing quarantine attribute..."
+xattr -cr "$APP_BUNDLE"
+
 echo "Done! App bundle created at: $APP_BUNDLE"
 echo "Run with: open $APP_BUNDLE"

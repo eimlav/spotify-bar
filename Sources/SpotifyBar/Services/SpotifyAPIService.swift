@@ -40,8 +40,8 @@ actor SpotifyAPIService {
                   let name = item["name"] as? String
             else { return nil }
             let isPublic = item["public"] as? Bool ?? false
-            let tracks = item["tracks"] as? [String: Any]
-            let trackCount = tracks?["total"] as? Int ?? 0
+            let itemsInfo = item["items"] as? [String: Any]
+            let trackCount = itemsInfo?["total"] as? Int ?? 0
             return Playlist(id: id, name: name, isPublic: isPublic, trackCount: trackCount)
         }
     }

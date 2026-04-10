@@ -14,7 +14,12 @@ enum KeychainService {
         SecItemDelete(query as CFDictionary)
         var addQuery = query
         addQuery[kSecValueData as String] = data
-        SecItemAdd(addQuery as CFDictionary, nil)
+        let status = SecItemAdd(addQuery as CFDictionary, nil)
+        if status == errSecSuccess {
+            Log.debug("Keychain save OK for '\(key)'")
+        } else {
+            Log.error("Keychain save FAILED for '\(key)' (OSStatus \(status))")
+        }
     }
 
     static func load(key: String) -> String? {
@@ -27,8 +32,12 @@ enum KeychainService {
         ]
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        if status == errSecSuccess, let data = result as? Data, let value = String(data: data, encoding: .utf8) {
+            Log.debug("Keychain load OK for '\(key)'")
+            return value
+        }
+        Log.error("Keychain load FAILED for '\(key)' (OSStatus \(status))")
+        return nil
     }
 
     static func delete(key: String) {

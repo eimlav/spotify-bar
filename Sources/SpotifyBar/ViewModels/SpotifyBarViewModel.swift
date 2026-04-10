@@ -220,20 +220,24 @@ class SpotifyBarViewModel: ObservableObject {
 
     private func loadStoredTokens() {
         Log.info("Loading stored tokens from Keychain")
-        guard let token = KeychainService.load(key: "access_token"),
-              let refresh = KeychainService.load(key: "refresh_token"),
-              let expiryStr = KeychainService.load(key: "token_expiry"),
-              let expiryInterval = Double(expiryStr)
+        let token = KeychainService.load(key: "access_token")
+        let refresh = KeychainService.load(key: "refresh_token")
+        let expiryStr = KeychainService.load(key: "token_expiry")
+        Log.info("Stored tokens — access: \(token != nil), refresh: \(refresh != nil), expiry: \(expiryStr ?? "nil")")
+
+        guard let token, let refresh,
+              let expiryStr, let expiryInterval = Double(expiryStr)
         else {
-            Log.info("No stored tokens found")
+            Log.info("No valid stored tokens found")
             return
         }
 
         let expiry = Date(timeIntervalSince1970: expiryInterval)
+        let now = Date()
+        Log.info("Token expiry: \(expiry), now: \(now), valid: \(now < expiry)")
         refreshToken = refresh
 
-        if Date() < expiry {
-            // Token still valid — use it directly
+        if now < expiry {
             Log.info("Stored token still valid (expires \(expiry))")
             accessToken = token
             tokenExpiry = expiry

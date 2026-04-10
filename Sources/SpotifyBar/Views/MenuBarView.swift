@@ -25,33 +25,41 @@ struct MenuBarView: View {
     private var mainView: some View {
         // Now Playing with artwork
         if let track = viewModel.currentTrack {
-            HStack(alignment: .top, spacing: 10) {
-                if let image = viewModel.artworkImage {
-                    Image(nsImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 48, height: 48)
-                        .cornerRadius(6)
-                } else {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.secondary.opacity(0.2))
-                        .frame(width: 48, height: 48)
-                        .overlay(Text("♫").font(.title2))
+            Button {
+                if let url = URL(string: track.uri) {
+                    NSWorkspace.shared.open(url)
                 }
+            } label: {
+                HStack(alignment: .top, spacing: 10) {
+                    if let image = viewModel.artworkImage {
+                        Image(nsImage: image)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 48, height: 48)
+                            .cornerRadius(6)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.secondary.opacity(0.2))
+                            .frame(width: 48, height: 48)
+                            .overlay(Text("♫").font(.title2))
+                    }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Now Playing")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    Text(track.name)
-                        .font(.headline)
-                        .lineLimit(1)
-                    Text("\(track.artist) — \(track.album)")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Now Playing")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Text(track.name)
+                            .font(.headline)
+                            .lineLimit(1)
+                        Text("\(track.artist) — \(track.album)")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
                 }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
         } else {
             Text("Nothing playing")
                 .foregroundColor(.secondary)
