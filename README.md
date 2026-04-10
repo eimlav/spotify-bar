@@ -112,4 +112,4 @@ tail -f ~/Library/Logs/SpotifyBar/spotifybar.log
 
 ## License
 
-All rights reserved.
+📋 **Apache Licence**: [See here](./LICENCE.txt).
